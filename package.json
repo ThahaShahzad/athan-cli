@@ -1,0 +1,22 @@
+{
+  "name": "athan-cli",
+  "version": "1.0.0",
+  "description": "Cross-platform CLI for Islamic prayer times with athan audio playback",
+  "type": "module",
+  "bin": {
+    "athan": "src/cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "gen-fixtures": "node scripts/gen-fixtures.mjs"
+  },
+  "dependencies": {
+    "adhan": "^4.4.3",
+    "blessed": "^0.1.81",
+    "commander": "^12.1.0"
+  },
+  "license": "MIT"
+}
