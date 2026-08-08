@@ -10,6 +10,7 @@
  *   athan next             print the next prayer and countdown
  *   athan config show      print current config
  *   athan config set <key> <value>
+ *   athan autostart enable|disable|status
  *   athan sounds           list available athan sounds
  *   athan test <sound>     play a sound once
  */
@@ -37,6 +38,7 @@ import {
 import { startScheduler } from './scheduler.js';
 import { playSound } from './player.js';
 import { runTui } from './tui.js';
+import { enableAutostart, disableAutostart, autostartStatus } from './autostart.js';
 
 const ALL_SOUNDS = [...ATHAN_SOUNDS, ...FAJR_SOUNDS];
 
@@ -182,6 +184,53 @@ configCmd
       }
       const updated = setConfigValue(key, value);
       console.log(`Set ${key} = ${updated[key]}`);
+    } catch (err) {
+      console.error(err.message);
+      process.exit(1);
+    }
+  });
+
+const autostartCmd = program
+  .command('autostart')
+  .description('Manage starting `athan start` automatically at login');
+
+autostartCmd
+  .command('enable')
+  .description('Run `athan start` at user login (systemd/launchd/Startup folder)')
+  .action(() => {
+    try {
+      const p = enableAutostart();
+      console.log(`Autostart enabled. Entry created at:\n  ${p}`);
+    } catch (err) {
+      console.error(err.message);
+      process.exit(1);
+    }
+  });
+
+autostartCmd
+  .command('disable')
+  .description('Remove the login autostart entry and stop the service')
+  .action(() => {
+    try {
+      const p = disableAutostart();
+      console.log(`Autostart disabled. Removed entry at:\n  ${p}`);
+    } catch (err) {
+      console.error(err.message);
+      process.exit(1);
+    }
+  });
+
+autostartCmd
+  .command('status')
+  .description('Show whether the autostart entry is installed and running')
+  .action(() => {
+    try {
+      const s = autostartStatus();
+      console.log(`Autostart entry: ${s.path}`);
+      console.log(`  installed ${s.installed ? 'yes' : 'no'}`);
+      console.log(`  enabled   ${s.enabled ? 'yes' : 'no'}`);
+      if (s.running !== null) console.log(`  running   ${s.running ? 'yes' : 'no'}`);
+      console.log(`  ${s.detail}`);
     } catch (err) {
       console.error(err.message);
       process.exit(1);
